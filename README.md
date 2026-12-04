@@ -1,11 +1,9 @@
 # GeoSenseDoc
 
-Multilingual document understanding with spatial and geographic intelligence.
+An academic project exploring multilingual document understanding, contextual OCR, and geographic entity recognition. The original research code and evaluation artifacts are pending import.
 
-## Project overview
-Academic work exploring segment-level OCR, geographic named entity recognition and vision-language models to extract information from multilingual documents while retaining layout context.
+## Independent spatial OCR demo
 
-Reported stack: Python, FastAPI, PyTorch and Gemini. Original project source and evaluation artifacts have not yet been imported.
+The working [demonstrator](demo/README.md) uses FastAPI and Tesseract to extract text from two synthetic dispatch images in English and Spanish. Select a place name to highlight its location on the document. The fixture tests check the transcribed text and the matched place names.
 
-## Reproducibility
-Document model versions, datasets and their licenses, preprocessing, evaluation methodology and known limitations. Use public or synthetic documents for demonstrations. Confirm academic collaborator rights before assigning a software license.
+The demonstrator has its own code, data, and evaluation. See its README for local setup, model provenance, and the scope of the results. The academic materials retain their existing ownership.
