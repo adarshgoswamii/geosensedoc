@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GeoSenseDoc | Spatial OCR demonstrator</title>
+  <meta name="description" content="Inspect OCR text and geographic names in synthetic English and Spanish documents.">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to documents</a>
+  <header><div class="wrap header"><a href="/" class="brand">GeoSenseDoc</a><a href="https://github.com/adarshgoswamii/geosensedoc">Source code</a></div></header>
+  <main class="wrap" id="main" tabindex="-1">
+    <h1>Spatial OCR demonstrator</h1>
+    <p class="lede">Inspect extracted text and see where geographic names appear on synthetic documents.</p>
+    <p class="muted">This standalone demonstration uses Tesseract and a small list of place names.</p>
+    <form id="sample-form">
+      <label>Sample document<select id="sample"><option value="dispatch-en">Rail dispatch summary (English)</option>
+        <option value="dispatch-es">Aviso de transporte (Spanish)</option></select></label>
+      <button type="submit">Run extraction</button>
+    </form>
+    <p id="status" role="status" class="muted"></p>
+    <div class="workspace">
+      <section aria-labelledby="image-heading">
+        <h2 id="image-heading">Document</h2>
+        <figure class="image">
+          <img id="document" src="/samples/dispatch-en" width="1080" height="390"
+            alt="Synthetic dispatch document">
+          <div id="boxes" aria-hidden="true"></div>
+        </figure>
+        <p class="muted">Choose a location to highlight its OCR bounding box.</p>
+      </section>
+      <section aria-labelledby="result-heading">
+        <h2 id="result-heading">Extraction results</h2>
+        <h3>Locations</h3>
+        <ul id="locations"></ul>
+        <h3>Recognized lines</h3>
+        <ol id="lines"></ol>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/assets/app.mjs"></script>
+</body>
+</html>

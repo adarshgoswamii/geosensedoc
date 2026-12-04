@@ -9,3 +9,7 @@ Reported stack: Python, FastAPI, PyTorch and Gemini. Original project source and
 
 ## Reproducibility
 Document model versions, datasets and their licenses, preprocessing, evaluation methodology and known limitations. Use public or synthetic documents for demonstrations. Confirm academic collaborator rights before assigning a software license.
+
+## Separate demonstrator
+
+The [spatial OCR demonstrator](demo/README.md) runs Tesseract on two synthetic English and Spanish images. It shows recognized lines and highlights gazetteer matches at their OCR coordinates. Its code and results are separate from the academic project described above.
