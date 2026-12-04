@@ -27,6 +27,6 @@ UV_CACHE_DIR="$PWD/.uv-cache" uv run --locked python -m unittest discover -s tes
 CHROMIUM_PATH=/usr/bin/chromium node --test tests/browser.cjs
 ```
 
-The browser test requires a running server and Playwright available to Node. It verifies both languages, source image loading, box highlighting, responsive layout, the unknown sample response and extraction failure feedback.
+The parser tests also cover malformed recognizer output, which the HTTP endpoint reports as a recoverable OCR failure. The browser test requires a running server and Playwright available to Node. It verifies both languages, source image loading, box highlighting, responsive layout, the unknown sample response and extraction failure feedback.
 
 The original project and collaborator rights remain governed by their respective ownership. This update applies no new license to the academic source.

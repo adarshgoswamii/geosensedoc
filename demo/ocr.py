@@ -35,19 +35,25 @@ def enclosing_box(boxes):
 
 def parse_tsv(data):
     """Group recognizer word rows by visual line and keep their pixel boxes."""
+    reader = csv.DictReader(io.StringIO(data), delimiter="\t", quoting=csv.QUOTE_NONE)
+    line_fields = ("page_num", "block_num", "par_num", "line_num")
+    coordinates = {"x": "left", "y": "top", "width": "width", "height": "height"}
+    required = {"level", "text", *line_fields, *coordinates.values()}
+    if not required.issubset(reader.fieldnames or ()):
+        raise ValueError("OCR output is missing TSV columns.")
     lines = {}
-    for row in csv.DictReader(io.StringIO(data), delimiter="\t"):
-        if row["level"] != "5" or not row["text"].strip():
+    for row in reader:
+        if row["level"] != "5":
             continue
-        key = tuple(row[field] for field in ("page_num", "block_num", "par_num", "line_num"))
+        if any(row[field] is None for field in required):
+            raise ValueError("OCR output contains an incomplete word row.")
+        text = row["text"].strip()
+        if not text:
+            continue
+        key = tuple(row[field] for field in line_fields)
         lines.setdefault(key, []).append({
-            "text": row["text"].strip(),
-            "box": {
-                "x": int(row["left"]),
-                "y": int(row["top"]),
-                "width": int(row["width"]),
-                "height": int(row["height"]),
-            },
+            "text": text,
+            "box": {name: int(row[column]) for name, column in coordinates.items()},
         })
     return list(lines.values())
 

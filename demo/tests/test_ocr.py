@@ -6,6 +6,12 @@ HEADER = "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twi
 
 
 class OCRTests(unittest.TestCase):
+    def test_rejects_plain_text_or_incomplete_word_rows(self):
+        with self.assertRaises(ValueError):
+            parse_tsv("This is plain OCR text without columns.")
+        with self.assertRaises(ValueError):
+            parse_tsv(HEADER + "5\t1\t1\t1\t1\t1\t20\t10\n")
+
     def test_multitoken_place_has_union_of_word_boxes(self):
         data = HEADER + (
             "5\t1\t1\t1\t1\t1\t20\t10\t19\t7\t91\tNew\n"

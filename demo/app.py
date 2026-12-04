@@ -29,5 +29,5 @@ def recognize(document_id: str):
         raise HTTPException(404, "Sample document not found.")
     try:
         return extract(document_id)
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, subprocess.SubprocessError, ValueError):
         raise HTTPException(503, "OCR is unavailable. Check Tesseract and run the model setup.") from None
