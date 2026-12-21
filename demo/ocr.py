@@ -58,16 +58,29 @@ def parse_tsv(data):
     return list(lines.values())
 
 
+def adjacent(left, right):
+    """Check visual continuity for the demo's left-to-right documents."""
+    if left is right:  # Two normalized tokens from one OCR word, e.g. New-Delhi.
+        return True
+    overlap = min(left["y"] + left["height"], right["y"] + right["height"]) - max(left["y"], right["y"])
+    gap = right["x"] - (left["x"] + left["width"])
+    return (overlap > 0 and right["x"] >= left["x"]
+            and gap <= 3 * max(left["height"], right["height"]))
+
+
 def find_locations(lines):
     entities = []
+    patterns = [(name, words(name)) for name in GAZETTEER]
     for line_number, line in enumerate(lines, start=1):
         tokens = [(term, word["box"]) for word in line for term in words(word["text"])]
         terms = [term for term, _ in tokens]
-        for name in GAZETTEER:
-            pattern = words(name)
-            for index in range(len(terms) - len(pattern) + 1):
-                if terms[index:index + len(pattern)] == pattern:
-                    boxes = [box for _, box in tokens[index:index + len(pattern)]]
+        for index in range(len(tokens)):
+            for name, pattern in patterns:
+                end = index + len(pattern)
+                if terms[index:end] != pattern:
+                    continue
+                boxes = [box for _, box in tokens[index:end]]
+                if all(adjacent(a, b) for a, b in zip(boxes, boxes[1:])):
                     entities.append({"name": name, "line": line_number, "box": enclosing_box(boxes)})
     return entities
 
