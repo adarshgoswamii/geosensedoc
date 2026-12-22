@@ -71,10 +71,16 @@ def _parse_document(data):
         key = tuple(int(row[field]) for field in line_fields)
         if min(key) < 1:
             raise ValueError("OCR word identifiers must be positive.")
-        lines.setdefault(key, []).append({
-            "text": text,
-            "box": {name: int(row[column]) for name, column in coordinates.items()},
-        })
+        box = {name: int(row[column]) for name, column in coordinates.items()}
+        if min(box["x"], box["y"]) < 0 or min(box["width"], box["height"]) <= 0:
+            raise ValueError("Invalid OCR word geometry.")
+        if size is not None and (
+            key[0] != 1
+            or box["x"] + box["width"] > size["width"]
+            or box["y"] + box["height"] > size["height"]
+        ):
+            raise ValueError("OCR word lies outside the sample page.")
+        lines.setdefault(key, []).append({"text": text, "box": box})
     return list(lines.values()), size
 
 

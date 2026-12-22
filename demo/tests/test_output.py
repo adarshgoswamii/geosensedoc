@@ -41,3 +41,14 @@ class ExtractionTests(unittest.TestCase):
             run.return_value.stdout = HEADER + rows
             with self.subTest(rows=rows), self.assertRaises(ValueError):
                 extract("dispatch-en")
+
+    def test_reject_invalid_word_geometry_and_foreign_pages(self, run):
+        for box in ("-1 0 40 20", "0 -1 40 20", "0 0 0 20", "0 0 40 -1",
+                    "1 0 40 20", "0 1 40 20"):
+            row = WORD.replace("0\t0\t40\t20", box.replace(" ", "\t"))
+            run.return_value.stdout = HEADER + PAGE + row
+            with self.subTest(box=box), self.assertRaises(ValueError):
+                extract("dispatch-en")
+        run.return_value.stdout = HEADER + PAGE + WORD.replace("5\t1", "5\t2", 1)
+        with self.assertRaises(ValueError):
+            extract("dispatch-en")
