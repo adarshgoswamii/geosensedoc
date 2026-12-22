@@ -52,3 +52,14 @@ class ExtractionTests(unittest.TestCase):
         run.return_value.stdout = HEADER + PAGE + WORD.replace("5\t1", "5\t2", 1)
         with self.assertRaises(ValueError):
             extract("dispatch-en")
+
+    def test_retry_blank_recognition_then_cache_success_even_without_places(self, run):
+        run.return_value.stdout = HEADER + PAGE + WORD.replace("Pune", " ")
+        with self.assertRaises(ValueError):
+            extract("dispatch-en")
+        run.return_value.stdout = HEADER + PAGE + WORD.replace("Pune", "Rail")
+        result = extract("dispatch-en")
+        self.assertEqual(result["lines"], ["Rail"])
+        self.assertEqual(result["locations"], [])
+        self.assertEqual(extract("dispatch-en"), result)
+        self.assertEqual(run.call_count, 2)

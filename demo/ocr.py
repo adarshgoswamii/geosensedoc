@@ -114,6 +114,9 @@ def extract(document_id):
     lines, size = _parse_document(result.stdout)
     if size is None:
         raise ValueError("Missing OCR page dimensions.")
+    # Both built-in samples contain text. Let a later request retry blank OCR.
+    if not lines:
+        raise ValueError("No text recognized in the sample.")
     return {
         "document": document["title"],
         "language": document["lang"],
