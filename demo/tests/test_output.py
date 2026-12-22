@@ -1,7 +1,9 @@
 """Recognizer contract tests that run without Tesseract or model downloads."""
 import unittest
 
-from ocr import parse_tsv
+from unittest.mock import patch
+
+from ocr import extract, parse_tsv
 
 HEADER = "level\tpage_num\tblock_num\tpar_num\tline_num\tleft\ttop\twidth\theight\ttext\n"
 WORD = "5\t1\t1\t1\t1\t0\t0\t40\t20\tPune\n"
@@ -18,3 +20,24 @@ class OutputTests(unittest.TestCase):
             row = WORD.replace("5\t1", f"5\t{value}", 1)
             with self.subTest(value=value), self.assertRaises(ValueError):
                 parse_tsv(HEADER + row)
+
+
+PAGE = "1\t1\t0\t0\t0\t0\t0\t40\t20\t\n"
+
+
+@patch("ocr.subprocess.run")
+class ExtractionTests(unittest.TestCase):
+    def setUp(self):
+        extract.cache_clear()
+        self.addCleanup(extract.cache_clear)
+
+    def test_use_page_dimensions_instead_of_fixture_constants(self, run):
+        run.return_value.stdout = HEADER + PAGE + WORD
+        self.assertEqual(extract("dispatch-en")["size"], {"width": 40, "height": 20})
+
+    def test_require_one_valid_page_before_words(self, run):
+        for rows in (WORD, PAGE + PAGE + WORD, WORD + PAGE,
+                     PAGE.replace("40", "0") + WORD, "1\t1\n" + WORD):
+            run.return_value.stdout = HEADER + rows
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                extract("dispatch-en")

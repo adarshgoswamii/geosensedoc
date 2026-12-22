@@ -34,6 +34,11 @@ def enclosing_box(boxes):
 
 
 def parse_tsv(data):
+    """Parse word rows, including snippets without Tesseract page metadata."""
+    return _parse_document(data)[0]
+
+
+def _parse_document(data):
     """Group recognizer word rows by visual line and keep their pixel boxes."""
     reader = csv.DictReader(io.StringIO(data), delimiter="\t", quoting=csv.QUOTE_NONE)
     line_fields = ("page_num", "block_num", "par_num", "line_num")
@@ -43,8 +48,19 @@ def parse_tsv(data):
         raise ValueError("OCR output is missing TSV columns.")
     if len(set(reader.fieldnames)) != len(reader.fieldnames):
         raise ValueError("OCR output contains duplicate TSV columns.")
+    size = None
     lines = {}
     for row in reader:
+        if row["level"] == "1":
+            if size is not None or lines or row["page_num"] != "1":
+                raise ValueError("Expected one leading OCR page for the sample image.")
+            if any(row[field] is None for field in coordinates.values()):
+                raise ValueError("Incomplete OCR page dimensions.")
+            width, height = int(row["width"]), int(row["height"])
+            if min(width, height) <= 0 or int(row["left"]) or int(row["top"]):
+                raise ValueError("Invalid OCR page geometry.")
+            size = {"width": width, "height": height}
+            continue
         if row["level"] != "5":
             continue
         if None in row or any(row[field] is None for field in required):
@@ -59,7 +75,7 @@ def parse_tsv(data):
             "text": text,
             "box": {name: int(row[column]) for name, column in coordinates.items()},
         })
-    return list(lines.values())
+    return list(lines.values()), size
 
 
 def find_locations(lines):
@@ -89,11 +105,13 @@ def extract(document_id):
         timeout=10,
         check=True,
     )
-    lines = parse_tsv(result.stdout)
+    lines, size = _parse_document(result.stdout)
+    if size is None:
+        raise ValueError("Missing OCR page dimensions.")
     return {
         "document": document["title"],
         "language": document["lang"],
-        "size": {"width": 1080, "height": 390},
+        "size": size,
         "lines": [" ".join(word["text"] for word in line) for line in lines],
         "locations": find_locations(lines),
     }
