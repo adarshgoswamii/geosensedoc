@@ -41,16 +41,20 @@ def parse_tsv(data):
     required = {"level", "text", *line_fields, *coordinates.values()}
     if not required.issubset(reader.fieldnames or ()):
         raise ValueError("OCR output is missing TSV columns.")
+    if len(set(reader.fieldnames)) != len(reader.fieldnames):
+        raise ValueError("OCR output contains duplicate TSV columns.")
     lines = {}
     for row in reader:
         if row["level"] != "5":
             continue
-        if any(row[field] is None for field in required):
-            raise ValueError("OCR output contains an incomplete word row.")
+        if None in row or any(row[field] is None for field in required):
+            raise ValueError("OCR output contains an malformed word row.")
         text = row["text"].strip()
         if not text:
             continue
-        key = tuple(row[field] for field in line_fields)
+        key = tuple(int(row[field]) for field in line_fields)
+        if min(key) < 1:
+            raise ValueError("OCR word identifiers must be positive.")
         lines.setdefault(key, []).append({
             "text": text,
             "box": {name: int(row[column]) for name, column in coordinates.items()},
